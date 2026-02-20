@@ -1,0 +1,937 @@
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+//Reminder : lowercase title to Uppercase title
+//Append
+public class Main{
+    Book book = new Book();
+    public static void main(String[] args) {
+
+        System.out.println("\n\n\t\tWelCome To The E-Book Management System");
+
+        int flag = 1;
+        do{
+            Menu();
+            Scanner sc = new Scanner(System.in);
+            int choice = sc.nextInt();
+
+            switch (choice)
+            {
+                case 0:{
+                    flag = 0;
+                    System.out.println("<<<Thanks For Using Our EBoOk ProGRam>>>");
+                    break;
+                }
+                case 1:{
+
+                    System.out.println("Enter No. of Books You Want to Add : ");
+                    int p = sc.nextInt();
+                    ArrayList<Book> books = new ArrayList<>(p);
+                    sc.nextLine();
+                    int useless = 0;
+                    for(int i = 0 ; i < p ; i ++){
+
+                        System.out.println("\t\tEnter Data For Book { " + (i+1) + " }\n");
+                        System.out.println("Enter Title of The Book");
+                        String title = sc.nextLine();
+                        System.out.println("Enter Author of The Book");
+                        String author = sc.nextLine();
+                        System.out.println("Enter Publisher of The Book");
+                        String publisher = sc.nextLine();
+                        System.out.println("Enter ISBN of The Book");
+                        String isbn = sc.nextLine();
+                        System.out.println("Enter Category of The Book");
+                        String category = sc.nextLine();
+                        System.out.println("Enter Price of The Book");
+                        double price = sc.nextDouble();
+                        sc.nextLine();
+                        books.add(new Book(title,author,publisher,isbn,category,price));
+                        useless++;
+                    }
+                    writeBooksToFile(books);
+                    books.clear();
+                    System.out.println( useless + " Books Has Been Added Successfully..! :)");
+
+                    break;
+                } case 2: {
+                System.out.println("Here Is The List of Available Books...!");
+                displayBooks();
+                System.out.println("\tEnter No. of Books You Want to Delete..!");
+                int no = sc.nextInt();
+                sc.nextLine();
+                ArrayList<Book> book1 = new ArrayList<>();
+
+                for(int u = 0 ; u < no ; u++){
+                    //Reading through file
+
+                    //will display books to ease deleting books..!
+                    book1 = readBooksFromFile();
+                    //read from file and store it into array list..!
+                    System.out.println("Enter Book Title To Delete That Book..!");
+                    String bookTitle = sc.nextLine();
+                   deleteBookFromFile(bookTitle,book1);
+                    //might get ISBN to delete Book..!
+                    //  if(bookTitle.compareTo(//pass name of whole arraylist in which data is being stored)){
+
+                }
+                book1.clear();
+
+
+                break;
+            }
+
+                case 3:{
+
+                    ArrayList<Book> book3 = new ArrayList<>();
+                    if(new File("Data.dat").exists()){
+                        readBooksFromFile();
+                    }
+                    System.out.println("!..Enter Book Title to Update That Book..!");
+                    String titleBook = sc.nextLine();
+
+                    for()
+
+                    break;
+                }
+                case 4:{
+                    displayBooks();
+                    //Can read from file..!
+                    //then store that into array list then that array will pass in for : each loop..!
+
+                    break;
+                }
+                default: {
+                    System.out.println("You Enter Wrong Choice..!");
+
+
+
+                }
+            }
+        } while (flag != 0);
+
+    }
+
+
+
+    /* static void writingFile(ArrayList<Book> books) {
+         File file = new File("Data.dat");
+         try {
+             FileOutputStream fileOutputStream = new FileOutputStream(file, true); // Open file in append mode
+             ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+             objectOutputStream.writeObject(books);
+
+             objectOutputStream.close();
+             fileOutputStream.close();
+             // Streams closed!
+         } catch (IOException e) {
+             System.out.println("Error writing to file: " + e.getMessage());
+         }
+     }
+
+
+     static ArrayList<Book> readingFile(){
+         //File file = new File("Data.dat");
+         ArrayList<Book> books = new ArrayList<>();
+         try{
+             FileInputStream fileInputStream = new FileInputStream("Data.dat");
+             ObjectInputStream ois = new ObjectInputStream(fileInputStream);
+         //    (Book)ois.readObject();
+
+             while (fileInputStream.available() > 0) {
+
+                // books = (ArrayList<Book>) ois.readObject();
+                 Book book = (Book) ois.readObject();
+                 books.add(book);
+             }
+             //Read into File ( By Passing Object )..!
+             ois.close();
+             fileInputStream.close();
+         }
+         catch (IOException | ClassNotFoundException e){
+             System.out.println("\t\t!!..File Not Created..!!");
+             System.out.println(e.getMessage());
+         }
+         return books;
+     }
+
+     */
+    static void Menu(){
+        System.out.println("\t\t\t\tChoose Option..!!");
+        System.out.println("Enter 1 to Add Book");
+        System.out.println("Enter 2 to Delete Book");
+        System.out.println("Enter 3 to update Book");
+        System.out.println("Enter 4 to Display Books");
+        System.out.println("Enter 0 to Terminate Program");
+    }
+
+   /* static void DisplayBooks() {
+        System.out.println("Available Books: \n");
+        // ArrayList<Book> books = readingFile();
+        ArrayList<Book> books = readingFile();
+        //ArrayList<Book> books = Book.books;
+        //Can read from file..!
+        if (books.isEmpty()) {
+            System.out.println("No books found.");
+        } else {
+            for (Book book : books) {
+                System.out.println("Title: " + book.getTitle());
+                System.out.println("Author: " + book.getAuthor());
+                System.out.println("Price: $" + book.getPrice());
+                System.out.println("-------------------------");
+            }
+
+
+        }
+    }
+
+    */
+
+    static void Exit(){
+        //Exit From Program
+    }
+
+    public static void writeBooksToFile(ArrayList<Book> books) {
+        ArrayList<Book> existingBooks = readBooksFromFile();
+        existingBooks.addAll(books);
+        try {
+
+                FileOutputStream fileOutputStream = new FileOutputStream("Data.dat");
+                ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+            for (Book book : existingBooks) {
+                objectOutputStream.writeObject(book);
+            }
+        } catch (IOException e) {
+            System.out.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
+    public static void displayBooks() {
+        System.out.println("Available Books:\n");
+        ArrayList<Book> books = readBooksFromFile();
+
+        for (Book book : books) {
+            System.out.println("Title: " + book.getTitle());
+            System.out.println("Author: " + book.getAuthor());
+            System.out.println("Price: $" + book.getPrice());
+            System.out.println("-------------------------");
+        }
+    }
+
+    public static void deleteBookFromFile(String bookTitle , ArrayList<Book> book1){
+        Book bookToRemove = null;
+        for(Book book : book1) {
+            int flag = 1;
+            if (book.getTitle().equals(bookTitle)) {
+                bookToRemove = book;
+                flag = 0;
+
+            }
+            if(flag == 0){
+                break;
+            }
+        }
+            if(bookToRemove != null){
+                book1.remove(bookToRemove);
+                System.out.println("!..The Book With Title \"" + bookTitle + "\" Has Been Removed..!");
+            }
+            else{
+                System.out.println("!..The Book With The Title " + bookTitle + " Did Not Found..!");
+            }
+            writeBooksToFile(book1);
+
+        }
+
+
+    public static ArrayList<Book> readBooksFromFile() {
+        ArrayList<Book> books = new ArrayList<>();
+
+        try {
+                FileInputStream fileInputStream = new FileInputStream("Data.dat");
+                ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+
+            while (true) {
+                Book book = (Book) objectInputStream.readObject();
+                if (book == null) {
+                    break;
+                }
+                books.add(book);
+            }
+        } catch (IOException | ClassNotFoundException e) {
+//            System.out.println("Error reading from file: " + e.getMessage());
+            e.getMessage();
+        }
+
+        return books;
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+//Reminder : lowercase title to Uppercase title
+//Append
+public class Main{
+    Book book = new Book();
+    public static void main(String[] args) {
+
+        System.out.println("\n\n\t\tWelCome To The E-Book Management System");
+
+        int flag = 1;
+        do{
+            Menu();
+            Scanner sc = new Scanner(System.in);
+            int choice = sc.nextInt();
+
+            switch (choice)
+            {
+                case 0:{
+                    flag = 0;
+                    System.out.println("\n\n\n\n\n\t\t\t\t\t<<<Thanks For Using Our EBoOk ProGRam>>>");
+                    break;
+                }
+                case 1:{
+
+                    System.out.println("Enter No. of Books You Want to Add : ");
+                    int p = sc.nextInt();
+                    ArrayList<Book> books = new ArrayList<>(p);
+                    sc.nextLine();
+                    int useless = 0;
+                    for(int i = 0 ; i < p ; i ++){
+
+                        System.out.println("\t\tEnter Data For Book { " + (i+1) + " }\n");
+                        System.out.println("Enter Title of The Book");
+                        String title = sc.nextLine();
+                        System.out.println("Enter Author of The Book");
+                        String author = sc.nextLine();
+                        System.out.println("Enter Publisher of The Book");
+                        String publisher = sc.nextLine();
+                        System.out.println("Enter ISBN of The Book");
+                        String isbn = sc.nextLine();
+                        System.out.println("Enter Category of The Book");
+                        String category = sc.nextLine();
+                        System.out.println("Enter Price of The Book");
+                        double price = sc.nextDouble();
+                        sc.nextLine();
+                        books.add(new Book(title,author,publisher,isbn,category,price));
+                        useless++;
+                    }
+                    writeBooksToFile(books);
+                    books.clear();
+                    System.out.println( useless + " Books Has Been Added Successfully..! :)");
+
+                    break;
+                } case 2: {
+                System.out.println("Here Is The List of Available Books...!");
+                displayBooks();
+                System.out.println("\tEnter No. of Books You Want to Delete..!");
+                int no = sc.nextInt();
+                sc.nextLine();
+                ArrayList<Book> book1 = new ArrayList<>();
+
+                for(int u = 0 ; u < no ; u++){
+                    //Reading through file
+
+                    //will display books to ease deleting books..!
+                    book1 = readBooksFromFile();
+                    //read from file and store it into array list..!
+                    System.out.println("Enter Book Title To Delete That Book..!");
+                    String bookTitle = sc.nextLine();
+                   deleteBookFromFile(bookTitle,book1);
+                    //might get ISBN to delete Book..!
+                    //  if(bookTitle.compareTo(//pass name of whole arraylist in which data is being stored)){
+
+                }
+                book1.clear();
+
+
+                break;
+            }
+
+                case 3:{
+
+                    ArrayList<Book> book3 = new ArrayList<>();
+                    if(new File("Data.dat").exists())
+                        readBooksFromFile();
+
+                    sc.nextLine();
+                    System.out.println("!..Enter Book ISBN to Update That Book..!");
+                    String isbnBook = sc.nextLine();
+
+                    for(int i = 0 ; i < book3.size() ; i ++){
+                        if(book3.get(i).getISBN() == isbnBook){
+                            System.out.println("!..The Book With The ISBN \"" + isbnBook + "\" Has Been Found..!");
+                            System.out.println("\t!..Enter Book Details To Update that Book..!");
+                            System.out.println("Enter Title of The Book");
+                            String title = sc.nextLine();
+                            System.out.println("Enter Author of The Book");
+                            String author = sc.nextLine();
+                            System.out.println("Enter Publisher of The Book");
+                            String publisher = sc.nextLine();
+                            System.out.println("Enter ISBN of The Book");
+                            String isbn = sc.nextLine();
+                            System.out.println("Enter Category of The Book");
+                            String category = sc.nextLine();
+                            System.out.println("Enter Price of The Book");
+                            double price = sc.nextDouble();
+                            sc.nextLine();
+                            book3.set(i,(new Book(title,author,publisher,isbn,category,price)));
+                            System.out.println("!..Book Has Been Updated Successfully");
+                            book3.clear();
+                        }
+                        else {
+                            System.out.println("!..The Book With The ISBN \"" + isbnBook + "\" Has Been \"Not\" Found..!");
+                        }
+                    }
+
+                    break;
+                }
+                case 4:{
+                    displayBooks();
+                    //Can read from file..!
+                    //then store that into array list then that array will pass in for : each loop..!
+
+                    break;
+                }
+                default: {
+                    System.out.println("You Enter Wrong Choice..!");
+
+
+
+                }
+            }
+        } while (flag != 0);
+
+    }
+
+
+
+    /* static void writingFile(ArrayList<Book> books) {
+         File file = new File("Data.dat");
+         try {
+             FileOutputStream fileOutputStream = new FileOutputStream(file, true); // Open file in append mode
+             ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+             objectOutputStream.writeObject(books);
+
+             objectOutputStream.close();
+             fileOutputStream.close();
+             // Streams closed!
+         } catch (IOException e) {
+             System.out.println("Error writing to file: " + e.getMessage());
+         }
+     }
+
+
+     static ArrayList<Book> readingFile(){
+         //File file = new File("Data.dat");
+         ArrayList<Book> books = new ArrayList<>();
+         try{
+             FileInputStream fileInputStream = new FileInputStream("Data.dat");
+             ObjectInputStream ois = new ObjectInputStream(fileInputStream);
+         //    (Book)ois.readObject();
+
+             while (fileInputStream.available() > 0) {
+
+                // books = (ArrayList<Book>) ois.readObject();
+                 Book book = (Book) ois.readObject();
+                 books.add(book);
+             }
+             //Read into File ( By Passing Object )..!
+             ois.close();
+             fileInputStream.close();
+         }
+         catch (IOException | ClassNotFoundException e){
+             System.out.println("\t\t!!..File Not Created..!!");
+             System.out.println(e.getMessage());
+         }
+         return books;
+     }
+
+     */
+    static void Menu(){
+        System.out.println("\t\t\t\tChoose Option..!!");
+        System.out.println("Enter 1 to Add Book");
+        System.out.println("Enter 2 to Delete Book");
+        System.out.println("Enter 3 to update Book");
+        System.out.println("Enter 4 to Display Books");
+        System.out.println("Enter 0 to Terminate Program");
+    }
+
+   /* static void DisplayBooks() {
+        System.out.println("Available Books: \n");
+        // ArrayList<Book> books = readingFile();
+        ArrayList<Book> books = readingFile();
+        //ArrayList<Book> books = Book.books;
+        //Can read from file..!
+        if (books.isEmpty()) {
+            System.out.println("No books found.");
+        } else {
+            for (Book book : books) {
+                System.out.println("Title: " + book.getTitle());
+                System.out.println("Author: " + book.getAuthor());
+                System.out.println("Price: $" + book.getPrice());
+                System.out.println("-------------------------");
+            }
+
+
+        }
+    }
+
+    */
+
+    static void Exit(){
+        //Exit From Program
+    }
+
+    public static void writeBooksToFile(ArrayList<Book> books) {
+        ArrayList<Book> existingBooks = readBooksFromFile();
+        existingBooks.addAll(books);
+        try {
+
+                FileOutputStream fileOutputStream = new FileOutputStream("Data.dat");
+                ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+            for (Book book : existingBooks) {
+                objectOutputStream.writeObject(book);
+            }
+        } catch (IOException e) {
+            System.out.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
+    public static void displayBooks() {
+        System.out.println("Available Books:\n");
+        ArrayList<Book> books = readBooksFromFile();
+
+        for (Book book : books) {
+            System.out.println("Title: " + book.getTitle());
+            System.out.println("Author: " + book.getAuthor());
+            System.out.println("ISBN: " + book.getISBN());
+            System.out.println("Price: $" + book.getPrice());
+            System.out.println("-------------------------");
+        }
+    }
+
+    public static void deleteBookFromFile(String bookTitle , ArrayList<Book> book1){
+        Book bookToRemove = null;
+        for(Book book : book1) {
+            int flag = 1;
+            if (book.getTitle().equals(bookTitle)) {
+                bookToRemove = book;
+                flag = 0;
+
+            }
+            if(flag == 0){
+                break;
+            }
+        }
+            if(bookToRemove != null){
+                book1.remove(bookToRemove);
+                System.out.println("!..The Book With Title \"" + bookTitle + "\" Has Been Removed..!");
+            }
+            else{
+                System.out.println("!..The Book With The Title " + bookTitle + " Did Not Found..!");
+            }
+            writeBooksToFile(book1);
+
+        }
+
+
+    public static ArrayList<Book> readBooksFromFile() {
+        ArrayList<Book> books = new ArrayList<>();
+
+        try {
+                FileInputStream fileInputStream = new FileInputStream("Data.dat");
+                ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+
+            while (true) {
+                Book book = (Book) objectInputStream.readObject();
+                if (book == null) {
+                    break;
+                }
+                books.add(book);
+            }
+        } catch (IOException | ClassNotFoundException e) {
+//            System.out.println("Error reading from file: " + e.getMessage());
+            e.getMessage();
+        }
+
+        return books;
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+public class Main{
+    Book book = new Book();
+    public static void main(String[] args) {
+
+        System.out.println("\t\tWelCome To The E-Book Management System");
+
+        int flag = 1;
+      do{
+          Menu();
+          Scanner sc = new Scanner(System.in);
+          int choice = sc.nextInt();
+
+          switch (choice)
+          {
+          case 0:{
+            flag = 0;
+            break;
+          }
+          case 1:{
+
+                System.out.println("Enter No. of Books You Want to Add : ");
+                int p = sc.nextInt();
+               ArrayList<Book> books = new ArrayList<>(p);
+                sc.nextLine();
+               int useless = 0;
+                for(int i = 0 ; i < p ; i ++){
+
+                    System.out.println("\t\tEnter Data For Book { " + (i+1) + " }\n");
+                    System.out.println("Enter Title of The Book");
+                    String title = sc.nextLine();
+                    System.out.println("Enter Author of The Book");
+                    String author = sc.nextLine();
+                    System.out.println("Enter Publisher of The Book");
+                    String publisher = sc.nextLine();
+                    System.out.println("Enter ISBN of The Book");
+                    String isbn = sc.nextLine();
+                    System.out.println("Enter Category of The Book");
+                    String category = sc.nextLine();
+                    System.out.println("Enter Price of The Book");
+                    double price = sc.nextDouble();
+                    sc.nextLine();
+                    books.add(new Book(title,author,publisher,isbn,category,price));
+                    writeBooksToFile(books);
+                    books.clear();
+                    useless++;
+                }
+                System.out.println( useless + " Books Has Been Added Successfully..! :)");
+
+                break;
+            } case 2: {
+                System.out.println("\tEnter No. of Books You Want to Delete..!");
+                int no = sc.nextInt();
+                for(int u = 0 ; u < no ; u++){
+                    //Reading through file
+                    displayBooks();
+                    //will display books to ease deleting books..!
+                    readBooksFromFile();
+                    //read from file and store it into array list..!
+                    System.out.println("Enter Book Title To Delete That Book..!");
+                    String bookTitle = sc.nextLine();
+                    //might get ISBN to delete Book..!
+                  //  if(bookTitle.compareTo(//pass name of whole arraylist in which data is being stored)){
+
+                    }
+
+
+
+
+                break;
+          }
+
+          case 3:{
+
+
+          break;
+      }
+              case 4:{
+                displayBooks();
+                //Can read from file..!
+                //then store that into array list then that array will pass in for : each loop..!
+               /* for (Book book : Books) {
+                    System.out.println("Title: " + book.getTitle());
+                    System.out.println("Author: " + book.getAuthor());
+                    System.out.println("Price: $" + book.getPrice());
+                    System.out.println("-------------------------");
+                }
+
+                */
+
+
+                 break;
+            }
+          default: {
+                System.out.println("You Enter Wrong Choice..!");
+
+
+
+            }
+      }
+        } while (flag != 0);
+
+    }
+
+
+
+   /* static void writingFile(ArrayList<Book> books) {
+        File file = new File("Data.dat");
+        try {
+            FileOutputStream fileOutputStream = new FileOutputStream(file, true); // Open file in append mode
+            ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+
+            objectOutputStream.writeObject(books);
+
+            objectOutputStream.close();
+            fileOutputStream.close();
+            // Streams closed!
+        } catch (IOException e) {
+            System.out.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
+
+    static ArrayList<Book> readingFile(){
+        //File file = new File("Data.dat");
+        ArrayList<Book> books = new ArrayList<>();
+        try{
+            FileInputStream fileInputStream = new FileInputStream("Data.dat");
+            ObjectInputStream ois = new ObjectInputStream(fileInputStream);
+        //    (Book)ois.readObject();
+
+            while (fileInputStream.available() > 0) {
+
+               // books = (ArrayList<Book>) ois.readObject();
+                Book book = (Book) ois.readObject();
+                books.add(book);
+            }
+            //Read into File ( By Passing Object )..!
+            ois.close();
+            fileInputStream.close();
+        }
+        catch (IOException | ClassNotFoundException e){
+            System.out.println("\t\t!!..File Not Created..!!");
+            System.out.println(e.getMessage());
+        }
+        return books;
+    }
+
+    */
+    static void Menu(){
+        System.out.println("\t\t\t\tChoose Option..!!");
+        System.out.println("Enter 1 to Add Book");
+        System.out.println("Enter 2 to Delete Book");
+        System.out.println("Enter 3 to update Book");
+        System.out.println("Enter 4 to Display Books");
+        System.out.println("Enter 0 to Terminate Program");
+    }
+
+   /* static void DisplayBooks() {
+        System.out.println("Available Books: \n");
+        // ArrayList<Book> books = readingFile();
+        ArrayList<Book> books = readingFile();
+        //ArrayList<Book> books = Book.books;
+        //Can read from file..!
+        if (books.isEmpty()) {
+            System.out.println("No books found.");
+        } else {
+            for (Book book : books) {
+                System.out.println("Title: " + book.getTitle());
+                System.out.println("Author: " + book.getAuthor());
+                System.out.println("Price: $" + book.getPrice());
+                System.out.println("-------------------------");
+            }
+
+
+        }
+    }
+
+    */
+
+    static void Exit(){
+        //Exit From Program
+    }
+
+    public static void writeBooksToFile(ArrayList<Book> books) {
+        try (
+                FileOutputStream fileOutputStream = new FileOutputStream("Data.dat");
+                ObjectOutputStream objectOutputStream = new ObjectOutputStream(fileOutputStream);
+        ) {
+            for (Book book : books) {
+                objectOutputStream.writeObject(book);
+            }
+        } catch (IOException e) {
+            System.out.println("Error writing to file: " + e.getMessage());
+        }
+    }
+
+    public static void displayBooks() {
+        System.out.println("Available Books:\n");
+        ArrayList<Book> books = readBooksFromFile();
+
+        for (Book book : books) {
+            System.out.println("Title: " + book.getTitle());
+            System.out.println("Author: " + book.getAuthor());
+            System.out.println("Price: $" + book.getPrice());
+            System.out.println("-------------------------");
+        }
+    }
+
+    public static ArrayList<Book> readBooksFromFile() {
+        ArrayList<Book> books = new ArrayList<>();
+
+        try (
+                FileInputStream fileInputStream = new FileInputStream("Data.dat");
+                ObjectInputStream objectInputStream = new ObjectInputStream(fileInputStream);
+        ) {
+            while (true) {
+                Book book = (Book) objectInputStream.readObject();
+                if (book == null) {
+                    break;
+                }
+                books.add(book);
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error reading from file: " + e.getMessage());
+        }
+
+        return books;
+    }
+
+}
